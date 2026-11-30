@@ -22,7 +22,13 @@ services:
         value: production
       - key: ADMIN_PASSWORD
         sync: false          # Render asks you to type this in
-      - key: CLOUDINARY_URL
-        sync: false          # paste the "API environment variable" from your Cloudinary dashboard
+      # Cloudinary: the cloud name and API key are not secret, so they live here.
+      # Only the API SECRET is pasted into Render (Environment → CLOUDINARY_API_SECRET).
+      - key: CLOUDINARY_CLOUD_NAME
+        value: rovmrmdz
+      - key: CLOUDINARY_API_KEY
+        value: "885646261418781"
+      - key: CLOUDINARY_API_SECRET
+        sync: false          # paste ONLY the API secret from Cloudinary → Settings → API Keys
       - key: SESSION_SECRET
         generateValue: true  # Render makes a long random value for you

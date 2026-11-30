@@ -12,6 +12,16 @@ const path = require('path');
 const crypto = require('crypto');
 const paths = require('./paths');
 
+const cleanValue = (v) => (v || '').trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+
+// Easiest setup: cloud name + API key in render.yaml, and only the secret pasted into Render as
+// CLOUDINARY_API_SECRET. When the secret is set, it takes priority over CLOUDINARY_URL.
+if (cleanValue(process.env.CLOUDINARY_API_SECRET)) {
+  const secret = cleanValue(process.env.CLOUDINARY_API_SECRET).replace(/^CLOUDINARY_API_SECRET=/i, '');
+  process.env.CLOUDINARY_URL =
+    `cloudinary://${cleanValue(process.env.CLOUDINARY_API_KEY)}:${secret}@${cleanValue(process.env.CLOUDINARY_CLOUD_NAME)}`;
+}
+
 // Clean up common copy-paste mistakes: "CLOUDINARY_URL=cloudinary://…", quotes, spaces, line breaks
 if (process.env.CLOUDINARY_URL) {
   process.env.CLOUDINARY_URL = process.env.CLOUDINARY_URL.trim()
@@ -25,10 +35,18 @@ if (enabled) {
   const ok = /^cloudinary:\/\/[^:@\s]+:[^@\s]+@[^\s/]+$/.test(process.env.CLOUDINARY_URL);
   const placeholder = /<.*>|your_api_secret|\*{3,}/i.test(process.env.CLOUDINARY_URL);
   if (!ok || placeholder) {
+    // Describe what is wrong without ever printing the secret
+    const u = process.env.CLOUDINARY_URL;
+    const m = u.match(/^(.*?):\/\/([^:@]*)(?::([^@]*))?(?:@(.*))?$/) || [];
+    const [, scheme = '', key = '', secret = '', cloud = ''] = m;
+    const mask = (s) => (s.length > 7 ? `${s.slice(0, 4)}…${s.slice(-3)}` : s ? '(too short)' : '(missing)');
     console.error(
-      'CLOUDINARY_URL is not in the right format. It must look like  cloudinary://API_KEY:API_SECRET@CLOUD_NAME\n' +
-      (placeholder ? 'It still contains a placeholder such as <your_api_secret> — reveal the real secret in Cloudinary (eye icon) and copy again.\n' : '') +
-      'Fix it in Render → your service → Environment, then redeploy.'
+      'Cloudinary settings are not right. Expected  cloudinary://API_KEY:API_SECRET@CLOUD_NAME\n' +
+      `  starts with "cloudinary://": ${scheme === 'cloudinary' ? 'yes' : 'NO'}\n` +
+      `  API key:    ${key ? mask(key) : '(missing)'}${key && !/^\d+$/.test(key) ? '  <- should be only digits' : ''}\n` +
+      `  API secret: ${secret ? `${secret.length} characters` : '(missing)'}${placeholder ? '  <- still a placeholder like <your_api_secret>' : ''}\n` +
+      `  cloud name: ${cloud || '(missing)'}\n` +
+      'Easiest fix: in Render → your service → Environment, set CLOUDINARY_API_SECRET to just the secret, then redeploy.'
     );
     process.exit(1);
   }
