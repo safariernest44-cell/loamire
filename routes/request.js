@@ -1,33 +1,25 @@
 // "Start your piece" — the Atelier request form for Custom and Made-to-measure.
-// Inspiration photos are stored privately in data/enquiry-uploads (only admins can view them).
+// Inspiration photos are stored privately (data/enquiry-uploads, or private Cloudinary storage
+// on the free hosting plan); only admins can view them.
 
 const express = require('express');
 const multer = require('multer');
-const crypto = require('crypto');
-const path = require('path');
-const fs = require('fs');
 const db = require('../db');
 const site = require('../data/site');
+const cloud = require('../cloud');
 
 const router = express.Router();
 const opts = site.atelier.request;
 const SERVICES = ['Custom', 'Made-to-measure'];
 
-const privateDir = require('../paths').enquiryUploads;
-
+// Photos are held in memory until the form passes its checks, then saved
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: privateDir,
-    filename: (req, file, cb) => {
-      const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' }[file.mimetype];
-      cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);
-    },
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: opts.maxPhotos },
   fileFilter: (req, file, cb) => cb(null, ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)),
 });
 
-const removeFiles = (files = []) => files.forEach((f) => fs.rm(f.path, { force: true }, () => {}));
+const removeFiles = () => {}; // nothing was saved yet when a form has errors
 const today = () => new Date().toISOString().slice(0, 10);
 
 function fabricChoices() {
@@ -64,7 +56,7 @@ router.get('/', (req, res) => {
 });
 
 router.post('/', (req, res) => {
-  upload.array('photos', opts.maxPhotos)(req, res, (uploadErr) => {
+  upload.array('photos', opts.maxPhotos)(req, res, async (uploadErr) => {
     const files = req.files || [];
     const b = req.body || {};
     const pick = (v, list) => (list.includes(v) ? v : '');
@@ -134,8 +126,19 @@ router.post('/', (req, res) => {
       form.description,
     ].filter((l) => l !== null);
 
+    // Save the photos now that the form is valid
+    const refs = [];
+    try {
+      for (const f of files) refs.push(await cloud.saveEnquiryPhoto(f));
+    } catch (e) {
+      console.error('Customer photo upload failed:', e.message);
+      refs.forEach((r) => cloud.deleteEnquiryPhoto(r));
+      res.status(500);
+      return render(res, { errors: ['Your photos could not be uploaded. Please try again, or send them to us on WhatsApp.'], form, sent: false });
+    }
+
     db.prepare('INSERT INTO enquiries (name, phone, email, interest, message, attachments) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(form.name, form.phone, form.email, `${form.service} (Atelier)`, lines.join('\n'), JSON.stringify(files.map((f) => f.filename)));
+      .run(form.name, form.phone, form.email, `${form.service} (Atelier)`, lines.join('\n'), JSON.stringify(refs));
 
     console.log(`New ${form.service} request from ${form.name} (${files.length} photos)`);
     res.redirect('/atelier/request?sent=1');

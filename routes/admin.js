@@ -10,38 +10,38 @@ const site = require('../data/site');
 
 const router = express.Router();
 const paths = require('../paths');
+const cloud = require('../cloud');
 const privateDir = paths.enquiryUploads;
 
-// ---------- Photo uploads (saved to public/uploads) ----------
-const uploadDir = paths.uploads;
-
+// ---------- Photo uploads (to disk, or to Cloudinary on the free hosting plan) ----------
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadDir,
-    filename: (req, file, cb) => {
-      const ext = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' }[file.mimetype];
-      cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`);
-    },
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024 }, // 8 MB
   fileFilter: (req, file, cb) => cb(null, ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)),
 });
 
-// Wrap multer so a too-large file shows a message instead of crashing
+// Receives the photo and saves it; req.photoUrl is then its address.
+// A too-large file or a failed upload shows a message instead of crashing.
 const photo = (req, res, next) =>
-  upload.single('image')(req, res, (err) => {
+  upload.single('image')(req, res, async (err) => {
+    const back = () => res.redirect(req.originalUrl.replace(/\/delete$/, ''));
     if (err) {
       req.session.flash = { type: 'error', text: err.code === 'LIMIT_FILE_SIZE' ? 'Photo is too large (max 8 MB).' : 'Photo upload failed.' };
-      return res.redirect(req.originalUrl.replace(/\/delete$/, ''));
+      return back();
+    }
+    if (req.file) {
+      try {
+        req.photoUrl = await cloud.saveProductPhoto(req.file);
+      } catch (e) {
+        console.error('Photo upload failed:', e.message);
+        req.session.flash = { type: 'error', text: 'The photo could not be saved. Please try again.' };
+        return back();
+      }
     }
     next();
   });
 
-function removeUpload(p) {
-  if (p && p.startsWith('/uploads/')) {
-    fs.rm(path.join(uploadDir, path.basename(p)), { force: true }, () => {});
-  }
-}
+const removeUpload = (p) => cloud.deleteProductPhoto(p);
 
 const flash = (req, text, type = 'ok') => { req.session.flash = { type, text }; };
 const colorsFromBody = (b) => [b.c1, b.c2, b.c3].filter((c) => /^#[0-9a-f]{6}$/i.test(c || '')).join(',');
@@ -112,9 +112,9 @@ router.get('/fabrics/new', (req, res) => {
 
 router.post('/fabrics/new', photo, (req, res) => {
   const b = req.body;
-  if (!b.name?.trim()) { flash(req, 'Name is required.', 'error'); return res.redirect('/admin/fabrics/new'); }
+  if (!b.name?.trim()) { removeUpload(req.photoUrl); flash(req, 'Name is required.', 'error'); return res.redirect('/admin/fabrics/new'); }
   db.prepare('INSERT INTO fabrics (name, description, price, colors, image, in_stock, sort) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(b.name.trim(), b.description || '', b.price || '', colorsFromBody(b), req.file ? `/uploads/${req.file.filename}` : '', b.in_stock ? 1 : 0, Number(b.sort) || 0);
+    .run(b.name.trim(), b.description || '', b.price || '', colorsFromBody(b), req.photoUrl || '', b.in_stock ? 1 : 0, Number(b.sort) || 0);
   flash(req, `Added “${b.name.trim()}”.`);
   res.redirect('/admin/fabrics');
 });
@@ -129,9 +129,9 @@ router.post('/fabrics/:id', photo, (req, res) => {
   const item = db.prepare('SELECT * FROM fabrics WHERE id = ?').get(req.params.id);
   if (!item) return res.redirect('/admin/fabrics');
   const b = req.body;
-  if (!b.name?.trim()) { flash(req, 'Name is required.', 'error'); return res.redirect(`/admin/fabrics/${item.id}`); }
+  if (!b.name?.trim()) { removeUpload(req.photoUrl); flash(req, 'Name is required.', 'error'); return res.redirect(`/admin/fabrics/${item.id}`); }
   let image = item.image;
-  if (req.file || b.remove_image) { removeUpload(item.image); image = req.file ? `/uploads/${req.file.filename}` : ''; }
+  if (req.file || b.remove_image) { removeUpload(item.image); image = req.photoUrl || ''; }
   db.prepare('UPDATE fabrics SET name=?, description=?, price=?, colors=?, image=?, in_stock=?, sort=? WHERE id=?')
     .run(b.name.trim(), b.description || '', b.price || '', colorsFromBody(b), image, b.in_stock ? 1 : 0, Number(b.sort) || 0, item.id);
   flash(req, `Saved “${b.name.trim()}”.`);
@@ -164,9 +164,9 @@ router.get('/looks/new', (req, res) => {
 
 router.post('/looks/new', photo, (req, res) => {
   const b = req.body;
-  if (!b.title?.trim()) { flash(req, 'Title is required.', 'error'); return res.redirect('/admin/looks/new'); }
+  if (!b.title?.trim()) { removeUpload(req.photoUrl); flash(req, 'Title is required.', 'error'); return res.redirect('/admin/looks/new'); }
   db.prepare('INSERT INTO looks (title, collection, category, description, price, colors, image, published, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(b.title.trim(), (b.collection || '').trim(), categories.includes(b.category) ? b.category : categories[0], b.description || '', b.price || '', colorsFromBody(b), req.file ? `/uploads/${req.file.filename}` : '', b.published ? 1 : 0, Number(b.sort) || 0);
+    .run(b.title.trim(), (b.collection || '').trim(), categories.includes(b.category) ? b.category : categories[0], b.description || '', b.price || '', colorsFromBody(b), req.photoUrl || '', b.published ? 1 : 0, Number(b.sort) || 0);
   flash(req, `Added “${b.title.trim()}”.`);
   res.redirect('/admin/looks');
 });
@@ -181,9 +181,9 @@ router.post('/looks/:id', photo, (req, res) => {
   const item = db.prepare('SELECT * FROM looks WHERE id = ?').get(req.params.id);
   if (!item) return res.redirect('/admin/looks');
   const b = req.body;
-  if (!b.title?.trim()) { flash(req, 'Title is required.', 'error'); return res.redirect(`/admin/looks/${item.id}`); }
+  if (!b.title?.trim()) { removeUpload(req.photoUrl); flash(req, 'Title is required.', 'error'); return res.redirect(`/admin/looks/${item.id}`); }
   let image = item.image;
-  if (req.file || b.remove_image) { removeUpload(item.image); image = req.file ? `/uploads/${req.file.filename}` : ''; }
+  if (req.file || b.remove_image) { removeUpload(item.image); image = req.photoUrl || ''; }
   db.prepare('UPDATE looks SET title=?, collection=?, category=?, description=?, price=?, colors=?, image=?, published=?, sort=? WHERE id=?')
     .run(b.title.trim(), (b.collection || '').trim(), categories.includes(b.category) ? b.category : categories[0], b.description || '', b.price || '', colorsFromBody(b), image, b.published ? 1 : 0, Number(b.sort) || 0, item.id);
   flash(req, `Saved “${b.title.trim()}”.`);
@@ -221,7 +221,7 @@ router.get('/enquiry-files/:file', (req, res) => {
 
 router.post('/enquiries/:id/delete', (req, res) => {
   const e = db.prepare('SELECT * FROM enquiries WHERE id = ?').get(req.params.id);
-  if (e) attachmentsOf(e).forEach((f) => fs.rm(path.join(privateDir, path.basename(f)), { force: true }, () => {}));
+  if (e) attachmentsOf(e).forEach((f) => cloud.deleteEnquiryPhoto(f));
   db.prepare('DELETE FROM enquiries WHERE id = ?').run(req.params.id);
   flash(req, 'Enquiry deleted.');
   res.redirect('/admin/enquiries');

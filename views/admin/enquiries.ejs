@@ -36,7 +36,8 @@
       <% if (files.length) { %>
         <div class="enquiry-photos">
           <% files.forEach(fl => { %>
-            <a href="/admin/enquiry-files/<%= fl %>" target="_blank"><img src="/admin/enquiry-files/<%= fl %>" alt="Inspiration photo from <%= e.name %>" loading="lazy"></a>
+            <% const photoUrl = enquiryPhotoUrl(fl); %>
+            <a href="<%= photoUrl %>" target="_blank" rel="noopener"><img src="<%= photoUrl %>" alt="Inspiration photo from <%= e.name %>" loading="lazy"></a>
           <% }) %>
         </div>
       <% } %>

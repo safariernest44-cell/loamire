@@ -1,5 +1,6 @@
 node_modules/
 .env
+.claude/
 
 # Live data stays on this computer / the host's disk, never in the code
 data/loamire.db

@@ -36,7 +36,14 @@ class SqliteSessionStore extends session.Store {
   }
 
   touch(sid, sess, cb = () => {}) {
-    try { this.q.touch.run(this.expiry(sess), sid); cb(null); } catch (err) { cb(err); }
+    // Only extend the login when it has used up an hour or more, to avoid a database write
+    // (and a cloud backup) on every single admin page view
+    try {
+      const row = this.q.get.get(sid);
+      const next = this.expiry(sess);
+      if (!row || next - row.expires > 60 * 60 * 1000) this.q.touch.run(next, sid);
+      cb(null);
+    } catch (err) { cb(err); }
   }
 
   destroy(sid, cb = () => {}) {

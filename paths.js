@@ -21,8 +21,9 @@ const paths = {
 
 for (const dir of [paths.dataDir, paths.uploads, paths.enquiryUploads]) fs.mkdirSync(dir, { recursive: true });
 
-// First start on an empty disk: copy in the starter database and photos
-if (DATA_DIR && !fs.existsSync(paths.db) && fs.existsSync(path.join(paths.seed, 'loamire.db'))) {
+// First start on an empty disk: copy in the starter database and photos.
+// (With Cloudinary storage on, cloud.js does this instead, after trying to restore the backup.)
+if (DATA_DIR && !process.env.CLOUDINARY_URL && !fs.existsSync(paths.db) && fs.existsSync(path.join(paths.seed, 'loamire.db'))) {
   fs.copyFileSync(path.join(paths.seed, 'loamire.db'), paths.db);
   const seedUploads = path.join(paths.seed, 'uploads');
   let n = 0;

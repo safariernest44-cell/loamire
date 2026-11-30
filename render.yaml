@@ -1,10 +1,18 @@
 # Render Blueprint: in Render choose  New → Blueprint  and pick this repository.
-# It creates the website plus a 1 GB disk that keeps the database and photos safe.
+#
+# FREE setup (no card needed):
+#   - Render's free plan wipes the server's files on every restart, so photos and a
+#     private backup of the database are kept on Cloudinary (free account) instead.
+#   - The free site sleeps after 15 minutes without visitors; the next visit takes
+#     about 30–60 seconds to wake it up.
+#
+# To upgrade later (always on, own disk): set plan to "starter", remove CLOUDINARY_URL,
+# and add  DATA_DIR=/var/data  plus a disk (name loamire-data, mountPath /var/data, sizeGB 1).
 services:
   - type: web
     name: loamire
     runtime: node
-    plan: starter            # always on; the free plan has no disk and would lose data
+    plan: free
     region: frankfurt        # closest Render region to Ghana
     buildCommand: npm ci
     startCommand: npm start
@@ -12,13 +20,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATA_DIR
-        value: /var/data
       - key: ADMIN_PASSWORD
-        sync: false          # Render asks you to type this in when you create the site
+        sync: false          # Render asks you to type this in
+      - key: CLOUDINARY_URL
+        sync: false          # paste the "API environment variable" from your Cloudinary dashboard
       - key: SESSION_SECRET
         generateValue: true  # Render makes a long random value for you
-    disk:
-      name: loamire-data
-      mountPath: /var/data
-      sizeGB: 1

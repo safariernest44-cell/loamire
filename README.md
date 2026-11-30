@@ -32,31 +32,44 @@ npm run dev        # auto-restarts when you save a file  (or: npm start)
 - **Atelier looks**: lookbook pieces grouped by collection, show or hide
 - **Enquiries**: contact form, custom colour requests and Atelier requests (with photos), plus WhatsApp / call / email buttons
 
-## Put it online (Render)
+## Put it online for free (Render + Cloudinary)
 
-1. Create free accounts at **github.com** and **render.com**.
-2. Upload this folder to a new **private** GitHub repository.
-3. In Render: **New → Blueprint** → pick the repository. Render reads `render.yaml` and creates:
-   - the website (Starter plan, always on)
-   - a 1 GB disk at `/var/data` for the database and photos
-4. When asked, type a strong **ADMIN_PASSWORD**. `SESSION_SECRET` is generated for you.
-5. After a few minutes the site is live at `https://loamire.onrender.com` (or similar).
-6. Optional: **Settings → Custom Domains** to add `loamire.com`, then copy the DNS records Render shows into your domain registrar.
+Render's free plan wipes the server's files on every restart, so the site keeps its data on
+**Cloudinary** (free) instead: photos are stored there, and a **private backup of the database**
+is restored when the site starts and re-uploaded a few seconds after anything changes.
 
-On the first start the disk is filled from `seed/`. After that, everything added in the admin panel lives on the disk and survives updates.
+1. Create a free **Cloudinary** account (cloudinary.com). On the dashboard, copy the
+   **API environment variable** — it looks like `cloudinary://123456…:abc…@your-cloud-name`. Keep it secret.
+2. In **Render**: **New → Blueprint** → pick the `loamire` repository. Render reads `render.yaml` (free plan).
+3. When asked, fill in:
+   - **ADMIN_PASSWORD** — a new, strong password for the live admin panel
+   - **CLOUDINARY_URL** — the value from step 1
+4. After a few minutes the site is live at `https://loamire.onrender.com` (or similar).
+   The logs should say *"Cloudinary storage is on"*.
 
-**Before uploading**, refresh the seed if you changed fabrics or looks on your computer:
+Good to know about the free plan:
+- The site **sleeps after 15 minutes without visitors**; the next visit takes about 30–60 seconds.
+- If the Cloudinary key is wrong, the site **refuses to start** (so it can never start empty and overwrite your backup). Fix the key in Render → Environment.
+- A dated copy of the database is also kept each day in Cloudinary (`loamire/backup/daily/`).
+
+On the very first start the site begins from `seed/` (current fabrics, looks and photos).
+Refresh the seed before the first upload if you changed fabrics or looks on your computer:
 
 ```powershell
 npm run seed
 ```
 
+### Upgrading later (paid, always on)
+
+In `render.yaml` set `plan: starter`, remove `CLOUDINARY_URL`, add `DATA_DIR=/var/data` and a 1 GB disk
+mounted at `/var/data`. (Photos already on Cloudinary keep working.)
+
 ## Updating the live site
 
-Push new code to GitHub; Render redeploys automatically. The disk (enquiries, photos, admin changes) is kept.
-Note: once live, manage fabrics and looks in the **live** admin panel. Running `npm run seed` again does not overwrite a live site that already has data.
+Push new code to GitHub; Render redeploys automatically and the data is kept (on Cloudinary or the disk).
+Once live, manage fabrics and looks in the **live** admin panel.
 
 ## Back up
 
 - On your computer: copy `data/loamire.db`, `public/uploads/` and `data/enquiry-uploads/`.
-- On Render: enable disk snapshots, or download `/var/data` from the Shell tab.
+- Free plan: the database backups are in your Cloudinary Media Library under `loamire/backup/`.
