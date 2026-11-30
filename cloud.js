@@ -12,7 +12,27 @@ const path = require('path');
 const crypto = require('crypto');
 const paths = require('./paths');
 
+// Clean up common copy-paste mistakes: "CLOUDINARY_URL=cloudinary://…", quotes, spaces, line breaks
+if (process.env.CLOUDINARY_URL) {
+  process.env.CLOUDINARY_URL = process.env.CLOUDINARY_URL.trim()
+    .replace(/^CLOUDINARY_URL\s*=\s*/i, '')
+    .replace(/^["']|["']$/g, '')
+    .replace(/\s+/g, '');
+}
 const enabled = !!process.env.CLOUDINARY_URL;
+
+if (enabled) {
+  const ok = /^cloudinary:\/\/[^:@\s]+:[^@\s]+@[^\s/]+$/.test(process.env.CLOUDINARY_URL);
+  const placeholder = /<.*>|your_api_secret|\*{3,}/i.test(process.env.CLOUDINARY_URL);
+  if (!ok || placeholder) {
+    console.error(
+      'CLOUDINARY_URL is not in the right format. It must look like  cloudinary://API_KEY:API_SECRET@CLOUD_NAME\n' +
+      (placeholder ? 'It still contains a placeholder such as <your_api_secret> — reveal the real secret in Cloudinary (eye icon) and copy again.\n' : '') +
+      'Fix it in Render → your service → Environment, then redeploy.'
+    );
+    process.exit(1);
+  }
+}
 const cloudinary = enabled ? require('cloudinary').v2 : null;
 if (enabled) cloudinary.config({ secure: true }); // reads CLOUDINARY_URL
 
