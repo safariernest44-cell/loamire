@@ -1,0 +1,22 @@
+<%- include('_top') %>
+<div class="admin-head">
+  <h1>Atelier looks</h1>
+  <a class="btn" href="/admin/looks/new">+ Add look</a>
+</div>
+<% if (!looks.length) { %><p class="muted">No looks yet.</p><% } %>
+<div class="admin-list">
+  <% looks.forEach(l => { %>
+    <div class="admin-item">
+      <div class="thumb"><%- include('../partials/swatch', { image: l.image, colors: l.colors, alt: l.title }) %></div>
+      <div class="admin-item-body">
+        <strong><%= l.title %></strong>
+        <span class="muted"><%= l.collection ? l.collection + ' · ' : '' %><%= l.category %> ·<%= l.published ? 'Published' : 'Hidden' %></span>
+      </div>
+      <a class="btn btn-sm btn-outline" href="/admin/looks/<%= l.id %>">Edit</a>
+      <form method="post" action="/admin/looks/<%= l.id %>/delete" data-confirm="Delete “<%= l.title %>”? This cannot be undone.">
+        <button class="btn btn-sm btn-danger">Delete</button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+<%- include('_bottom') %>

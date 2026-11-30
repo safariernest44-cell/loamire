@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= title %> · <%= site.brand %> admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin">
+  <aside class="admin-side">
+    <a href="/admin" class="logo"><span class="logo-word"><%= site.brand.toUpperCase() %></span></a>
+    <p class="admin-label">Admin</p>
+    <nav>
+      <% [['/admin', 'Dashboard'], ['/admin/fabrics', 'Fabrics'], ['/admin/looks', 'Atelier looks'], ['/admin/enquiries', 'Enquiries']].forEach(([href, label]) => { %>
+        <a href="<%= href %>" class="<%= (href === '/admin' ? ['/admin', '/admin/'].includes(currentPath) : currentPath.startsWith(href)) ? 'active' : '' %>"><%= label %></a>
+      <% }) %>
+      <a href="/" target="_blank">View website ↗</a>
+    </nav>
+    <form method="post" action="/admin/logout"><button class="btn-link">Log out</button></form>
+  </aside>
+  <main class="admin-main">
+    <% if (flash) { %><div class="notice notice-<%= flash.type %>" role="status"><%= flash.text %></div><% } %>

@@ -1,0 +1,35 @@
+<%- include('_top') %>
+<h1>Welcome back</h1>
+
+<div class="stat-row">
+  <a class="stat" href="/admin/enquiries"><span class="stat-num"><%= stats.unread %></span><span>Unread enquiries</span></a>
+  <a class="stat" href="/admin/enquiries"><span class="stat-num"><%= stats.enquiries %></span><span>Total enquiries</span></a>
+  <a class="stat" href="/admin/fabrics"><span class="stat-num"><%= stats.fabrics %></span><span>Fabrics</span></a>
+  <a class="stat" href="/admin/looks"><span class="stat-num"><%= stats.looks %></span><span>Atelier looks</span></a>
+</div>
+
+<div class="btn-row">
+  <a class="btn" href="/admin/fabrics/new">+ Add fabric</a>
+  <a class="btn" href="/admin/looks/new">+ Add look</a>
+</div>
+
+<h2>Latest enquiries</h2>
+<% if (!recent.length) { %>
+  <p class="muted">No enquiries yet. They'll appear here when someone uses the contact form.</p>
+<% } else { %>
+  <table class="table">
+    <thead><tr><th>Date</th><th>Name</th><th>Interest</th><th>Status</th></tr></thead>
+    <tbody>
+      <% recent.forEach(e => { %>
+        <tr class="<%= e.is_read ? '' : 'unread' %>">
+          <td><%= e.created_at.slice(0, 16) %></td>
+          <td><%= e.name %></td>
+          <td><%= e.interest %></td>
+          <td><%= e.is_read ? 'Read' : 'New' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <a class="link-arrow" href="/admin/enquiries">All enquiries →</a>
+<% } %>
+<%- include('_bottom') %>

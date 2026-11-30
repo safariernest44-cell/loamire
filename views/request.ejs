@@ -1,0 +1,150 @@
+<%- include('partials/top') %>
+
+<section class="page-hero page-hero-atelier request-hero">
+  <div class="hero-bg dye" style="--c1:#3e0f15; --c2:#8a2f2a; --c3:#d08a4f;"></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow"><%= site.atelier.name %></p>
+    <h1><em>Start your piece</em></h1>
+    <p class="lede">Tell us about the garment you have in mind. The more you share, the faster we can come back to you with a design, a price and a fitting date.</p>
+  </div>
+</section>
+
+<section class="wrap request-page">
+  <% if (sent) { %>
+    <div class="notice notice-ok request-done" role="status">
+      <h2>Thank you, your request is with us.</h2>
+      <p>We'll review your details and photos, then contact you to arrange your consultation.</p>
+      <div class="btn-row">
+        <a class="btn" href="/atelier">Back to the Atelier</a>
+        <a class="btn btn-outline" href="<%= waLink('Hello Loamire Atelier! I just sent a request on your website.') %>" target="_blank" rel="noopener">Message us on WhatsApp</a>
+      </div>
+    </div>
+  <% } else { %>
+
+  <% if (errors.length) { %>
+    <div class="notice notice-error" role="alert">
+      <p><strong>Please check a few things:</strong></p>
+      <ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+      <p>If you added photos, please select them again.</p>
+    </div>
+  <% } %>
+
+  <form method="post" action="/atelier/request" enctype="multipart/form-data" class="form request-form" novalidate>
+
+    <fieldset>
+      <legend>1. What kind of piece?</legend>
+      <div class="choice-grid two">
+        <% services.forEach(s => { const svc = site.atelier.services.find(x => x.key === s); %>
+          <label class="technique">
+            <input type="radio" name="service" value="<%= s %>" <%= form.service === s ? 'checked' : '' %>>
+            <span><strong><%= svc.title %></strong><%= svc.text %></span>
+          </label>
+        <% }) %>
+      </div>
+      <label class="look-field" <%= form.service === 'Made-to-measure' ? '' : 'hidden' %>>Which look? (from our lookbook)
+        <input name="look" value="<%= form.look || '' %>" placeholder="e.g. Corset Top + Draped Skirt — Fuchsia Bloom">
+      </label>
+      <div class="form-row">
+        <label>What would you like made? *
+          <select name="garment">
+            <option value="">Choose…</option>
+            <% opts.garments.forEach(g => { %><option <%= form.garment === g ? 'selected' : '' %>><%= g %></option><% }) %>
+          </select>
+        </label>
+        <label>Occasion
+          <select name="occasion">
+            <option value="">Choose…</option>
+            <% opts.occasions.forEach(o => { %><option <%= form.occasion === o ? 'selected' : '' %>><%= o %></option><% }) %>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Your vision</legend>
+      <label>Describe your piece *
+        <textarea name="description" rows="5" placeholder="Silhouette, neckline, sleeves, length, fit, colours, the feeling you want…"><%= form.description || '' %></textarea>
+      </label>
+      <label>Inspiration photos (up to <%= opts.maxPhotos %>)
+        <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple class="photo-input">
+      </label>
+      <div class="photo-previews" aria-live="polite"></div>
+      <p class="hint">Screenshots, sketches or pictures of styles you love. JPG, PNG or WEBP, up to 8 MB each. Only the Loamire team can see them.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Fabric, timing &amp; budget</legend>
+      <div class="form-row">
+        <label>Fabric
+          <select name="fabric">
+            <option value="">Choose…</option>
+            <optgroup label="Our hand-dyed fabrics">
+              <% fabrics.ours.forEach(f2 => { %><option <%= form.fabric === f2 ? 'selected' : '' %>><%= f2 %></option><% }) %>
+            </optgroup>
+            <optgroup label="Other">
+              <% fabrics.other.forEach(f2 => { %><option <%= form.fabric === f2 ? 'selected' : '' %>><%= f2 %></option><% }) %>
+            </optgroup>
+          </select>
+        </label>
+        <label>Needed by *
+          <input type="date" name="date" min="<%= today %>" value="<%= form.date || '' %>">
+        </label>
+      </div>
+      <label>Budget
+        <select name="budget">
+          <option value="">Choose…</option>
+          <% opts.budgets.forEach(bd => { %><option <%= form.budget === bd ? 'selected' : '' %>><%= bd %></option><% }) %>
+        </select>
+      </label>
+      <p class="hint"><a href="/textiles" target="_blank">See our fabrics</a> or <a href="/textiles#custom-colour" target="_blank">design a custom colour</a>.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Measurements</legend>
+      <div class="choice-grid two">
+        <label class="technique">
+          <input type="radio" name="measure" value="fitting" <%= form.measure !== 'now' ? 'checked' : '' %>>
+          <span><strong>Measure me at a fitting</strong>We'll take your measurements in person.</span>
+        </label>
+        <label class="technique">
+          <input type="radio" name="measure" value="now" <%= form.measure === 'now' ? 'checked' : '' %>>
+          <span><strong>I'll enter them now</strong>Great if you live far away or know your sizes.</span>
+        </label>
+      </div>
+      <div class="measure-fields" <%= form.measure === 'now' ? '' : 'hidden' %>>
+        <div class="unit-toggle">
+          <label class="check"><input type="radio" name="unit" value="cm" <%= form.unit !== 'in' ? 'checked' : '' %>> Centimetres</label>
+          <label class="check"><input type="radio" name="unit" value="in" <%= form.unit === 'in' ? 'checked' : '' %>> Inches</label>
+        </div>
+        <div class="measure-grid">
+          <% opts.measurements.forEach(mm => { %>
+            <label><%= mm.label %>
+              <input name="m_<%= mm.key %>" inputmode="decimal" value="<%= form.m[mm.key] || '' %>">
+            </label>
+          <% }) %>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Your details</legend>
+      <label>Your name *
+        <input name="name" value="<%= form.name || '' %>" autocomplete="name">
+      </label>
+      <div class="form-row">
+        <label>Phone / WhatsApp
+          <input name="phone" type="tel" value="<%= form.phone || '' %>" autocomplete="tel">
+        </label>
+        <label>Email
+          <input name="email" type="email" value="<%= form.email || '' %>" autocomplete="email">
+        </label>
+      </div>
+      <p class="hint">We need at least one way to reach you.</p>
+    </fieldset>
+
+    <button class="btn" type="submit">Send my request</button>
+  </form>
+  <% } %>
+</section>
+
+<%- include('partials/bottom') %>

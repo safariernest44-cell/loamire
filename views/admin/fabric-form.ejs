@@ -1,0 +1,45 @@
+<%- include('_top') %>
+<% const c = colorsOf(item.colors); %>
+<a class="small-link" href="/admin/fabrics">← All fabrics</a>
+<h1><%= item.id ? 'Edit fabric' : 'New fabric' %></h1>
+
+<form method="post" action="/admin/fabrics/<%= item.id || 'new' %>" enctype="multipart/form-data" class="form admin-form">
+  <label>Name *
+    <input name="name" required value="<%= item.name %>" placeholder="e.g. Stonewash Indigo">
+  </label>
+  <label>Description
+    <textarea name="description" rows="3"><%= item.description %></textarea>
+  </label>
+  <div class="form-row">
+    <label>Price (optional)
+      <input name="price" value="<%= item.price %>" placeholder="e.g. <%= site.currency %> 120 per yard">
+    </label>
+    <label>Display order
+      <input name="sort" type="number" value="<%= item.sort %>">
+    </label>
+  </div>
+
+  <fieldset>
+    <legend>Photo</legend>
+    <% if (item.image) { %>
+      <img class="preview" src="<%= item.image %>" alt="">
+      <label class="check"><input type="checkbox" name="remove_image"> Remove this photo</label>
+    <% } %>
+    <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+    <p class="hint">JPG, PNG or WEBP, up to 8 MB.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Colours (used for the pattern when there is no photo)</legend>
+    <div class="color-row">
+      <input type="color" name="c1" value="<%= c[0] %>">
+      <input type="color" name="c2" value="<%= c[1] %>">
+      <input type="color" name="c3" value="<%= c[2] %>">
+    </div>
+  </fieldset>
+
+  <label class="check"><input type="checkbox" name="in_stock" <%= item.in_stock ? 'checked' : '' %>> In stock</label>
+
+  <button class="btn" type="submit">Save fabric</button>
+</form>
+<%- include('_bottom') %>

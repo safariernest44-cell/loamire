@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= site.brand %></title>
+  <meta name="description" content="<%= site.brand %> — hand-dyed textiles and an atelier for custom and made-to-measure fashion.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a href="/" class="logo" aria-label="<%= site.brand %> home">
+        <span class="logo-mark">L<span>T</span></span>
+        <span class="logo-word"><%= site.brand.toUpperCase() %></span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav id="main-nav" class="main-nav">
+        <% [['/', 'Home'], ['/textiles', 'Textiles'], ['/atelier', 'Atelier'], ['/contact', 'Contact']].forEach(([href, label]) => { %>
+          <a href="<%= href %>" class="<%= currentPath === href ? 'active' : '' %>"><%= label %></a>
+        <% }) %>
+        <% if (isAdmin) { %><a href="/admin" class="nav-admin">Admin</a><% } %>
+      </nav>
+    </div>
+  </header>
+  <main>

@@ -1,0 +1,79 @@
+<%- include('partials/top') %>
+
+<section class="page-hero page-hero-atelier">
+  <div class="hero-bg dye" style="--c1:#3e0f15; --c2:#8a2f2a; --c3:#d08a4f;"></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow"><%= site.atelier.name %></p>
+    <h1><em><%= site.atelier.tagline %></em></h1>
+    <p class="lede"><%= site.atelier.intro %></p>
+    <a class="btn btn-light" href="/atelier/request">Start your piece</a>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head"><h2>Our services</h2></div>
+  <div class="service-grid">
+    <% site.atelier.services.forEach(s => { %>
+      <article class="service <%= s.comingSoon ? 'soon' : '' %>">
+        <h3><%= s.title %></h3>
+        <p><%= s.text %></p>
+        <% if (s.comingSoon) { %>
+          <span class="badge badge-gold">Coming soon</span>
+          <a class="link-arrow" href="/contact?interest=<%= encodeURIComponent('Ready-to-wear waitlist') %>">Join the waitlist →</a>
+        <% } else { %>
+          <a class="link-arrow" href="/atelier/request?service=<%= encodeURIComponent(s.key) %>">Start your request →</a>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="wrap section" id="lookbook">
+  <div class="section-head">
+    <h2>Lookbook</h2>
+    <% if (collections.length > 1) { %>
+      <div class="filters" role="group" aria-label="Filter by collection">
+        <button class="chip active" data-filter="all">All</button>
+        <% collections.forEach(col => { %>
+          <button class="chip" data-filter="<%= col %>"><%= col %></button>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+  <p class="muted lookbook-note">Every look can be made to your measurements, in any of our hand-dyed prints.</p>
+  <% if (!looks.length) { %><p class="muted">The lookbook is being styled. Check back soon.</p><% } %>
+  <div class="look-grid lookbook">
+    <% looks.forEach(l => { %>
+      <article class="look-card" data-category="<%= l.collection %>">
+        <%- include('partials/swatch', { image: l.image, colors: l.colors, alt: l.title }) %>
+        <p class="tag"><%= l.collection || l.category %></p>
+        <h3><%= l.title %></h3>
+        <% if (l.description) { %><p class="muted"><%= l.description %></p><% } %>
+        <% if (l.price) { %><p class="price"><%= l.price %></p><% } %>
+        <a class="link-arrow" href="/atelier/request?service=Made-to-measure&look=<%= encodeURIComponent(l.title + (l.collection ? ' — ' + l.collection : '')) %><%= l.collection ? '&fabric=' + encodeURIComponent(l.collection) : '' %>">Order this look →</a>
+      </article>
+    <% }) %>
+  </div>
+  <p class="muted empty-filter" hidden>Nothing here yet. Check back soon.</p>
+</section>
+
+<section class="process">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <ol>
+      <% site.atelier.process.forEach(p => { %>
+        <li><h3><%= p.title %></h3><p><%= p.text %></p></li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="cta wrap">
+  <h2>Let's create something only you will wear.</h2>
+  <div class="btn-row">
+    <a class="btn" href="/atelier/request">Start your piece</a>
+    <a class="btn btn-outline" href="<%= waLink('Hello Loamire Atelier! I would like to book a consultation.') %>" target="_blank" rel="noopener">WhatsApp us</a>
+  </div>
+</section>
+
+<%- include('partials/bottom') %>

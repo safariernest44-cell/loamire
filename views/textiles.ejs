@@ -1,0 +1,176 @@
+<%- include('partials/top') %>
+
+<section class="page-hero page-hero-textiles">
+  <div class="hero-bg dye" style="--c1:#5b3a29; --c2:#8a8f5c; --c3:#efd9c2;"></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow"><%= site.textiles.name %></p>
+    <h1><%= site.textiles.headline %></h1>
+    <p class="lede"><%= site.textiles.intro %></p>
+  </div>
+</section>
+
+<section class="wrap features">
+  <% site.textiles.features.forEach(f => { %>
+    <div class="feature">
+      <h3><%= f.title %></h3>
+      <p><%= f.text %></p>
+    </div>
+  <% }) %>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Our colourways</h2>
+    <p class="muted">Every length is dyed by hand, so no two are exactly alike.</p>
+  </div>
+  <% if (!fabrics.length) { %>
+    <p class="muted">New colourways are on their way. Check back soon.</p>
+  <% } %>
+  <div class="fabric-grid">
+    <% fabrics.forEach(f => { %>
+      <article class="fabric-card" id="fabric-<%= f.id %>">
+        <%- include('partials/swatch', { image: f.image, colors: f.colors, alt: f.name }) %>
+        <div class="fabric-body">
+          <div class="fabric-title">
+            <h3><%= f.name %></h3>
+            <% if (!f.in_stock) { %><span class="badge badge-muted">Sold out</span><% } %>
+          </div>
+          <% if (f.description) { %><p><%= f.description %></p><% } %>
+          <% if (f.price) { %><p class="price"><%= f.price %></p><% } %>
+          <div class="btn-row small">
+            <a class="btn btn-sm" href="<%= waLink(`Hello Loamire! I'd like to order ${f.name}.`) %>" target="_blank" rel="noopener">Order on WhatsApp</a>
+            <a class="btn btn-sm btn-outline" href="/contact?interest=<%= encodeURIComponent('Fabric order (Textiles)') %>&item=<%= encodeURIComponent(f.name) %>">Enquire</a>
+          </div>
+          <% if (styled.has(f.name)) { %>
+            <a class="link-arrow styled-link" href="/atelier?collection=<%= encodeURIComponent(f.name) %>#lookbook">See it styled in the Atelier →</a>
+          <% } %>
+        </div>
+      </article>
+    <% }) %>
+    <a class="fabric-card your-colour-card" href="#custom-colour">
+      <div class="swatch-img dye" style="--c1:#e0476a; --c2:#1f9e98; --c3:#f2c230;"></div>
+      <div class="fabric-body">
+        <h3>Your colour, your way</h3>
+        <p>Can't find your shade? Choose your own colours and dye style, and we'll dye it just for you.</p>
+        <span class="link-arrow">Design your fabric →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<% const cc = site.customColour; const f = customForm; %>
+<section class="custom-colour" id="custom-colour">
+  <div class="wrap">
+    <div class="cc-head">
+      <p class="eyebrow">Custom colour</p>
+      <h2>Your colours, dyed by hand.</h2>
+      <p class="lede">Pick up to three colours and a dye style, and we'll dye a length just for you. We'll confirm the price and timing with you before we start.</p>
+    </div>
+
+    <% if (customSent) { %>
+      <div class="notice notice-ok" role="status">
+        <h3>Request received. Thank you!</h3>
+        <p>We'll contact you shortly to confirm your colours, price and timing.</p>
+      </div>
+    <% } %>
+    <% if (customErrors.length) { %>
+      <div class="notice notice-error" role="alert">
+        <ul><% customErrors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+      </div>
+    <% } %>
+
+    <form method="post" action="/textiles/custom-colour#custom-colour" class="form colour-designer" novalidate>
+      <div class="cc-preview">
+        <div class="swatch-img dye dye-preview" style="--c1: <%= f.c1 %>; --c2: <%= f.c2 %>; --c3: <%= f.use_accent ? f.c3 : f.c2 %>;"></div>
+        <p class="hint">Preview only. Every hand-dyed piece turns out a little different, and that's the beauty of it.</p>
+      </div>
+
+      <div class="cc-fields">
+        <fieldset>
+          <legend>1. Choose your colours</legend>
+          <div class="slots">
+            <% ['Main colour', 'Second colour', 'Accent'].forEach((lbl, i) => { const key = 'c' + (i + 1); %>
+              <div class="slot <%= i === 0 ? 'active' : '' %><%= i === 2 && !f.use_accent ? ' off' : '' %>" data-slot="<%= i %>">
+                <input type="color" name="<%= key %>" value="<%= f[key] || cc.defaults[i] %>" aria-label="<%= lbl %>">
+                <span class="slot-label"><%= lbl %></span>
+                <span class="slot-name"></span>
+              </div>
+            <% }) %>
+          </div>
+          <p class="hint">Select a box above, then tap a colour from our palette, or click the box to pick any shade.</p>
+          <div class="palette" role="group" aria-label="Loamire colour palette">
+            <% cc.palette.forEach(p => { %>
+              <button type="button" data-hex="<%= p.hex %>" data-name="<%= p.name %>" title="<%= p.name %>" aria-label="<%= p.name %>" style="background: <%= p.hex %>;"></button>
+            <% }) %>
+          </div>
+          <label class="check"><input type="checkbox" name="use_accent" <%= f.use_accent ? 'checked' : '' %>> Include an accent colour</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Choose a dye style</legend>
+          <div class="technique-grid">
+            <% cc.techniques.forEach(t => { %>
+              <label class="technique">
+                <input type="radio" name="technique" value="<%= t.name %>" <%= f.technique === t.name ? 'checked' : '' %>>
+                <span><strong><%= t.name %></strong><%= t.text %></span>
+              </label>
+            <% }) %>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Your details</legend>
+          <div class="form-row">
+            <label>How many yards? *
+              <input name="yards" type="number" min="1" max="500" step="1" value="<%= f.yards %>" placeholder="e.g. 6">
+            </label>
+            <label>Your name *
+              <input name="name" value="<%= f.name || '' %>" autocomplete="name">
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Phone / WhatsApp
+              <input name="phone" type="tel" value="<%= f.phone || '' %>" autocomplete="tel">
+            </label>
+            <label>Email
+              <input name="email" type="email" value="<%= f.email || '' %>" autocomplete="email">
+            </label>
+          </div>
+          <label>Anything else?
+            <textarea name="notes" rows="3" placeholder="What it's for, deadline, a photo you can send on WhatsApp…"><%= f.notes || '' %></textarea>
+          </label>
+        </fieldset>
+
+        <button class="btn" type="submit">Request my colour</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="wrap packaged">
+  <img src="/uploads/textiles-packaging.jpg" alt="Four folded Loamire Textiles fabrics, each with a Loamire label" loading="lazy">
+  <div>
+    <p class="eyebrow">Made in Ghana</p>
+    <h2>Folded, labelled and ready to create with.</h2>
+    <p class="lede">Every Loamire length is 100% cotton, hand-dyed in small batches, then folded and labelled, so it's ready for your next project or to give as a gift.</p>
+    <a class="btn" href="/contact?interest=<%= encodeURIComponent('Fabric order (Textiles)') %>">Order fabric</a>
+  </div>
+</section>
+
+<section class="perfect-for">
+  <div class="wrap">
+    <p class="eyebrow">Perfect for</p>
+    <ul>
+      <% site.textiles.perfectFor.forEach(p => { %><li><%= p %></li><% }) %>
+    </ul>
+    <p class="quote-inline"><%= site.textiles.quote %></p>
+  </div>
+</section>
+
+<section class="cta wrap">
+  <h2><%= site.textiles.footerLine %></h2>
+  <p>Ordering in bulk for a boutique or collection? We'd love to hear from you.</p>
+  <a class="btn" href="/contact?interest=<%= encodeURIComponent('Wholesale / boutique') %>">Ask about wholesale</a>
+</section>
+
+<%- include('partials/bottom') %>

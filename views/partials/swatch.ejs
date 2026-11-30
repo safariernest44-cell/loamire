@@ -1,0 +1,6 @@
+<% const c = colorsOf(colors); %>
+<% if (image) { %>
+  <img class="swatch-img" src="<%= image %>" alt="<%= alt %>" loading="lazy">
+<% } else { %>
+  <div class="swatch-img dye" role="img" aria-label="<%= alt %>" style="--c1: <%= c[0] %>; --c2: <%= c[1] %>; --c3: <%= c[2] %>;"></div>
+<% } %>

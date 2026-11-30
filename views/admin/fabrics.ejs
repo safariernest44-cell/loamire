@@ -1,0 +1,22 @@
+<%- include('_top') %>
+<div class="admin-head">
+  <h1>Fabrics</h1>
+  <a class="btn" href="/admin/fabrics/new">+ Add fabric</a>
+</div>
+<% if (!fabrics.length) { %><p class="muted">No fabrics yet.</p><% } %>
+<div class="admin-list">
+  <% fabrics.forEach(f => { %>
+    <div class="admin-item">
+      <div class="thumb"><%- include('../partials/swatch', { image: f.image, colors: f.colors, alt: f.name }) %></div>
+      <div class="admin-item-body">
+        <strong><%= f.name %></strong>
+        <span class="muted"><%= f.price || 'No price set' %> · <%= f.in_stock ? 'In stock' : 'Sold out' %></span>
+      </div>
+      <a class="btn btn-sm btn-outline" href="/admin/fabrics/<%= f.id %>">Edit</a>
+      <form method="post" action="/admin/fabrics/<%= f.id %>/delete" data-confirm="Delete “<%= f.name %>”? This cannot be undone.">
+        <button class="btn btn-sm btn-danger">Delete</button>
+      </form>
+    </div>
+  <% }) %>
+</div>
+<%- include('_bottom') %>

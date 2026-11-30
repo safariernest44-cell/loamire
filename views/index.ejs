@@ -1,0 +1,75 @@
+<%- include('partials/top') %>
+
+<section class="split-hero">
+  <a class="hero-half hero-textiles" href="/textiles">
+    <div class="hero-bg dye" style="--c1:#4b5232; --c2:#a0714f; --c3:#e2c9ad;"></div>
+    <div class="hero-copy">
+      <p class="eyebrow">Loamire Textiles</p>
+      <h1><%= site.textiles.headline %></h1>
+      <p><%= site.tagline %></p>
+      <span class="btn btn-light">Explore fabrics</span>
+    </div>
+  </a>
+  <a class="hero-half hero-atelier" href="/atelier">
+    <div class="hero-bg dye" style="--c1:#3e0f15; --c2:#b5562c; --c3:#e3a66b;"></div>
+    <div class="hero-copy">
+      <p class="eyebrow">Loamire Atelier</p>
+      <h1><em><%= site.atelier.tagline %></em></h1>
+      <p>Custom · Made-to-measure · Ready-to-wear</p>
+      <span class="btn btn-light">Visit the atelier</span>
+    </div>
+  </a>
+</section>
+
+<section class="intro wrap">
+  <p class="eyebrow">One house, two crafts</p>
+  <h2>We dye the fabric. Then we shape it into something only you will wear.</h2>
+  <p class="lede"><%= site.textiles.intro %></p>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Colourways</h2>
+    <a href="/textiles" class="link-arrow">See all fabrics →</a>
+  </div>
+  <div class="swatch-row">
+    <% fabrics.forEach(f => { %>
+      <a href="/textiles#fabric-<%= f.id %>" class="swatch-card">
+        <%- include('partials/swatch', { image: f.image, colors: f.colors, alt: f.name }) %>
+        <span class="swatch-name"><%= f.name %></span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="quote-band">
+  <p><%= site.textiles.quote %></p>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>From the atelier</h2>
+    <a href="/atelier" class="link-arrow">View the lookbook →</a>
+  </div>
+  <div class="look-grid lookbook">
+    <% looks.forEach(l => { %>
+      <article class="look-card">
+        <%- include('partials/swatch', { image: l.image, colors: l.colors, alt: l.title }) %>
+        <p class="tag"><%= l.collection || l.category %></p>
+        <h3><%= l.title %></h3>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="cta wrap">
+  <h2>Have a piece in mind?</h2>
+  <p>Book a consultation for a custom or made-to-measure garment, or order fabric for your own project.</p>
+  <div class="btn-row">
+    <a class="btn" href="/atelier/request">Start your piece</a>
+    <a class="btn btn-outline" href="/textiles">Order fabric</a>
+    <a class="btn btn-outline" href="<%= waLink('Hello Loamire! I have a question.') %>" target="_blank" rel="noopener">Chat on WhatsApp</a>
+  </div>
+</section>
+
+<%- include('partials/bottom') %>

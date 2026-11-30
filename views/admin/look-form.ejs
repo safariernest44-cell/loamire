@@ -1,0 +1,60 @@
+<%- include('_top') %>
+<% const c = colorsOf(item.colors); %>
+<a class="small-link" href="/admin/looks">← All looks</a>
+<h1><%= item.id ? 'Edit look' : 'New look' %></h1>
+
+<form method="post" action="/admin/looks/<%= item.id || 'new' %>" enctype="multipart/form-data" class="form admin-form">
+  <label>Title *
+    <input name="title" required value="<%= item.title %>" placeholder="e.g. Sunset Draped Gown">
+  </label>
+  <label>Collection
+    <input name="collection" list="collection-list" value="<%= item.collection || '' %>" placeholder="e.g. Fuchsia Bloom">
+    <datalist id="collection-list">
+      <% collections.forEach(col => { %><option value="<%= col %>"><% }) %>
+    </datalist>
+  </label>
+  <div class="form-row">
+    <label>Category
+      <select name="category">
+        <% categories.forEach(cat => { %>
+          <option <%= item.category === cat ? 'selected' : '' %>><%= cat %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Price (optional)
+      <input name="price" value="<%= item.price %>" placeholder="e.g. From <%= site.currency %> 900">
+    </label>
+  </div>
+  <label>Description
+    <textarea name="description" rows="3"><%= item.description %></textarea>
+  </label>
+
+  <fieldset>
+    <legend>Photo</legend>
+    <% if (item.image) { %>
+      <img class="preview" src="<%= item.image %>" alt="">
+      <label class="check"><input type="checkbox" name="remove_image"> Remove this photo</label>
+    <% } %>
+    <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+    <p class="hint">Portrait photos (3:4) look best. JPG, PNG or WEBP, up to 8 MB.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Colours (used for the pattern when there is no photo)</legend>
+    <div class="color-row">
+      <input type="color" name="c1" value="<%= c[0] %>">
+      <input type="color" name="c2" value="<%= c[1] %>">
+      <input type="color" name="c3" value="<%= c[2] %>">
+    </div>
+  </fieldset>
+
+  <div class="form-row">
+    <label class="check"><input type="checkbox" name="published" <%= item.published ? 'checked' : '' %>> Show on website</label>
+    <label>Display order
+      <input name="sort" type="number" value="<%= item.sort %>">
+    </label>
+  </div>
+
+  <button class="btn" type="submit">Save look</button>
+</form>
+<%- include('_bottom') %>

@@ -1,0 +1,24 @@
+# Render Blueprint: in Render choose  New → Blueprint  and pick this repository.
+# It creates the website plus a 1 GB disk that keeps the database and photos safe.
+services:
+  - type: web
+    name: loamire
+    runtime: node
+    plan: starter            # always on; the free plan has no disk and would lose data
+    region: frankfurt        # closest Render region to Ghana
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_PASSWORD
+        sync: false          # Render asks you to type this in when you create the site
+      - key: SESSION_SECRET
+        generateValue: true  # Render makes a long random value for you
+    disk:
+      name: loamire-data
+      mountPath: /var/data
+      sizeGB: 1

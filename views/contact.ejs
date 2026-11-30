@@ -1,0 +1,58 @@
+<%- include('partials/top') %>
+
+<section class="wrap contact-page">
+  <div class="contact-info">
+    <p class="eyebrow">Get in touch</p>
+    <h1>Book a consultation or order fabric</h1>
+    <p class="lede">Tell us what you have in mind. We usually reply within a day.</p>
+    <dl>
+      <dt>Phone</dt><dd><a href="tel:<%= site.contact.phone.replace(/\s/g, '') %>"><%= site.contact.phone %></a></dd>
+      <dt>WhatsApp</dt><dd><a href="<%= waLink('Hello Loamire!') %>" target="_blank" rel="noopener">Chat with us</a></dd>
+      <dt>Email</dt><dd><a href="mailto:<%= site.contact.email %>"><%= site.contact.email %></a></dd>
+      <dt>Instagram</dt><dd><a href="https://instagram.com/<%= site.contact.instagram %>" target="_blank" rel="noopener">@<%= site.contact.instagram %></a></dd>
+      <dt>Based in</dt><dd><%= site.contact.location %></dd>
+    </dl>
+  </div>
+
+  <div class="contact-form-wrap">
+    <% if (sent) { %>
+      <div class="notice notice-ok">
+        <h2>Thank you!</h2>
+        <p>Your message has been received. We'll be in touch soon.</p>
+        <a class="link-arrow" href="/">Back to home →</a>
+      </div>
+    <% } else { %>
+      <% if (errors.length) { %>
+        <div class="notice notice-error" role="alert">
+          <ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+        </div>
+      <% } %>
+      <form method="post" action="/contact" class="form" novalidate>
+        <label>Your name *
+          <input name="name" required value="<%= form.name || '' %>" autocomplete="name">
+        </label>
+        <div class="form-row">
+          <label>Phone / WhatsApp
+            <input name="phone" type="tel" value="<%= form.phone || '' %>" autocomplete="tel">
+          </label>
+          <label>Email
+            <input name="email" type="email" value="<%= form.email || '' %>" autocomplete="email">
+          </label>
+        </div>
+        <label>I'm interested in
+          <select name="interest">
+            <% site.interests.forEach(i => { %>
+              <option <%= form.interest === i ? 'selected' : '' %>><%= i %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>Message *
+          <textarea name="message" rows="6" required placeholder="Occasion, date, fabric, measurements, quantity…"><%= form.message || '' %></textarea>
+        </label>
+        <button class="btn" type="submit">Send enquiry</button>
+      </form>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/bottom') %>

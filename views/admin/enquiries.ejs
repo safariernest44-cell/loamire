@@ -1,0 +1,46 @@
+<%- include('_top') %>
+<h1>Enquiries</h1>
+<% if (!enquiries.length) { %><p class="muted">No enquiries yet.</p><% } %>
+<div class="enquiry-list">
+  <% enquiries.forEach(e => { %>
+    <article class="enquiry <%= e.is_read ? '' : 'unread' %>">
+      <header>
+        <div>
+          <strong><%= e.name %></strong>
+          <% if (!e.is_read) { %><span class="badge badge-gold">New</span><% } %>
+          <p class="muted"><%= e.interest %> · <%= e.created_at.slice(0, 16) %></p>
+        </div>
+        <div class="btn-row small">
+          <% if (e.phone) { %>
+            <a class="btn btn-sm" href="https://wa.me/<%= e.phone.replace(/\D/g, '').replace(/^0/, '233') %>" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn-sm btn-outline" href="tel:<%= e.phone %>">Call</a>
+          <% } %>
+          <% if (e.email) { %><a class="btn btn-sm btn-outline" href="mailto:<%= e.email %>">Email</a><% } %>
+          <form method="post" action="/admin/enquiries/<%= e.id %>/toggle"><button class="btn btn-sm btn-outline"><%= e.is_read ? 'Mark unread' : 'Mark read' %></button></form>
+          <form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry from <%= e.name %>? This cannot be undone."><button class="btn btn-sm btn-danger">Delete</button></form>
+        </div>
+      </header>
+      <p class="enquiry-contact"><%= [e.phone, e.email].filter(Boolean).join(' · ') %></p>
+      <% const hexes = e.message.match(/#[0-9a-f]{6}/gi) || []; %>
+      <% if (hexes.length) { %>
+        <div class="enquiry-colours">
+          <div class="dye mini-dye" style="--c1: <%= hexes[0] %>; --c2: <%= hexes[1] || hexes[0] %>; --c3: <%= hexes[2] || hexes[1] || hexes[0] %>;"></div>
+          <% hexes.forEach(h => { %>
+            <span class="colour-chip"><span class="chip-swatch" style="background: <%= h %>;"></span><%= colourName(h) %></span>
+          <% }) %>
+        </div>
+      <% } %>
+      <%# Older requests saved free-picked colours as "Custom shade (#hex)": show a name for them too %>
+      <p class="enquiry-msg"><%= e.message.replace(/(^|: )Custom shade \((#[0-9a-f]{6})\)/gi, (m, pre, h) => `${pre}${colourName(h)}, custom shade (${h})`) %></p>
+      <% let files = []; try { files = JSON.parse(e.attachments || '[]'); } catch (err) {} %>
+      <% if (files.length) { %>
+        <div class="enquiry-photos">
+          <% files.forEach(fl => { %>
+            <a href="/admin/enquiry-files/<%= fl %>" target="_blank"><img src="/admin/enquiry-files/<%= fl %>" alt="Inspiration photo from <%= e.name %>" loading="lazy"></a>
+          <% }) %>
+        </div>
+      <% } %>
+    </article>
+  <% }) %>
+</div>
+<%- include('_bottom') %>

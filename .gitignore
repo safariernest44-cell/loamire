@@ -1,0 +1,10 @@
+node_modules/
+.env
+
+# Live data stays on this computer / the host's disk, never in the code
+data/loamire.db
+data/loamire.db-*
+data/enquiry-uploads/
+public/uploads/
+
+# seed/ IS uploaded: it fills the live site on its first start (no customer data in it)
