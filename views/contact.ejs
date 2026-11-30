@@ -8,9 +8,11 @@
     <dl>
       <dt>Phone</dt><dd><a href="tel:<%= site.contact.phone.replace(/\s/g, '') %>"><%= site.contact.phone %></a></dd>
       <dt>WhatsApp</dt><dd><a href="<%= waLink('Hello Loamire!') %>" target="_blank" rel="noopener">Chat with us</a></dd>
-      <dt>Email</dt><dd><a href="mailto:<%= site.contact.email %>"><%= site.contact.email %></a></dd>
+      <dt>Email</dt><dd class="break"><a href="mailto:<%= site.contact.email %>"><%= site.contact.email %></a></dd>
+      <dt>Appointments</dt><dd><%= site.contact.hours %></dd>
       <dt>Instagram</dt><dd><a href="https://instagram.com/<%= site.contact.instagram %>" target="_blank" rel="noopener">@<%= site.contact.instagram %></a></dd>
       <dt>Based in</dt><dd><%= site.contact.location %></dd>
+      <dt>Delivery</dt><dd><%= site.contact.delivery %></dd>
     </dl>
   </div>
 

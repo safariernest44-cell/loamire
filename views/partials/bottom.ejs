@@ -9,19 +9,21 @@
         <p class="eyebrow">Visit</p>
         <a href="/textiles">Loamire Textiles</a>
         <a href="/atelier">Loamire Atelier</a>
-        <a href="/contact">Book a consultation</a>
+        <a href="/atelier/request">Book a consultation</a>
       </div>
       <div>
         <p class="eyebrow">Contact</p>
         <a href="tel:<%= site.contact.phone.replace(/\s/g, '') %>"><%= site.contact.phone %></a>
         <a href="<%= waLink('Hello Loamire!') %>" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="mailto:<%= site.contact.email %>"><%= site.contact.email %></a>
+        <a class="footer-email" href="mailto:<%= site.contact.email %>"><%= site.contact.email %></a>
+        <span>Appointments: <%= site.contact.hours %></span>
       </div>
       <div>
         <p class="eyebrow">Follow</p>
         <a href="https://instagram.com/<%= site.contact.instagram %>" target="_blank" rel="noopener">Instagram @<%= site.contact.instagram %></a>
         <a href="https://www.tiktok.com/@<%= site.contact.tiktok %>" target="_blank" rel="noopener">TikTok @<%= site.contact.tiktok %></a>
         <span><%= site.contact.location %></span>
+        <span><%= site.contact.delivery %></span>
       </div>
     </div>
     <p class="footer-thanks">Thank you for supporting local ♡</p>

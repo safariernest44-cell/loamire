@@ -10,10 +10,12 @@ module.exports = {
   contact: {
     phone: '059 579 0327',
     whatsapp: '233595790327',      // phone in international format, no + or spaces
-    email: 'hello@loamire.com',    // TODO: replace with the real email
+    email: 'loreenakosuamireku@gmail.com',
+    hours: 'Weekdays, 9:00am – 5:00pm',  // appointment hours
     instagram: 'its_roeeen',       // TODO: confirm the Instagram handle
     tiktok: 'Loresa',              // TODO: confirm the TikTok handle
-    location: 'Ghana',             // TODO: add city, e.g. "Kumasi"
+    location: 'Accra & Kumasi, Ghana',
+    delivery: 'Delivery to other regions available',
   },
 
   interests: [

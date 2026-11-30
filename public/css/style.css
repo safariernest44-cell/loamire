@@ -295,6 +295,8 @@ legend { font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; co
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
 .footer-grid a, .footer-grid span { display: block; text-decoration: none; margin-bottom: 6px; font-size: .95rem; }
 .footer-grid a:hover { color: #fff; }
+.footer-email, .contact-info dd.break { overflow-wrap: anywhere; }
+.hero-note { color: #e7c88f; font-size: .9rem; letter-spacing: .06em; margin: 0; }
 .footer-brand { font: 500 1.8rem var(--serif); letter-spacing: .3em; color: var(--paper); margin: 0; }
 .footer-tag { font: italic 1.1rem var(--serif); color: #e7c88f; }
 .footer-thanks { text-align: center; margin: 48px 0 0; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.12); font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; }
