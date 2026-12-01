@@ -82,7 +82,7 @@
             <optgroup label="Our hand-dyed fabrics">
               <% fabrics.ours.forEach(f2 => { %><option <%= form.fabric === f2 ? 'selected' : '' %>><%= f2 %></option><% }) %>
             </optgroup>
-            <optgroup label="Other">
+            <optgroup label="Other fabrics">
               <% fabrics.other.forEach(f2 => { %><option <%= form.fabric === f2 ? 'selected' : '' %>><%= f2 %></option><% }) %>
             </optgroup>
           </select>
@@ -97,7 +97,7 @@
           <% opts.budgets.forEach(bd => { %><option <%= form.budget === bd ? 'selected' : '' %>><%= bd %></option><% }) %>
         </select>
       </label>
-      <p class="hint"><a href="/textiles" target="_blank">See our fabrics</a> or <a href="/textiles#custom-colour" target="_blank">design a custom colour</a>.</p>
+      <p class="hint">We sew with our hand-dyed fabrics, classic and undyed fabrics, or a fabric you bring. <a href="/textiles" target="_blank">See our fabrics</a> or <a href="/textiles#custom-colour" target="_blank">design a custom colour</a>.</p>
     </fieldset>
 
     <fieldset>

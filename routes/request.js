@@ -24,8 +24,18 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function fabricChoices() {
   const ours = db.prepare('SELECT name FROM fabrics WHERE in_stock = 1 ORDER BY sort, id').all().map((r) => r.name);
-  return { ours, other: ['A custom colour (I’ll describe it)', 'I’ll bring my own fabric', 'Help me choose'] };
+  return {
+    ours,
+    other: [
+      'A classic plain or printed fabric',
+      'Undyed, natural fabric',
+      'A custom colour (I’ll describe it)',
+      OWN_FABRIC,
+      'Help me choose',
+    ],
+  };
 }
+const OWN_FABRIC = 'I’ll bring my own fabric';
 
 function render(res, extra = {}) {
   res.render('request', {
@@ -47,7 +57,7 @@ router.get('/', (req, res) => {
     form: {
       service,
       look: (req.query.look || '').slice(0, 160),
-      fabric: (req.query.fabric || '').slice(0, 120),
+      fabric: req.query.fabric === 'own' ? OWN_FABRIC : (req.query.fabric || '').slice(0, 120),
       measure: 'fitting',
       unit: 'cm',
       m: {},

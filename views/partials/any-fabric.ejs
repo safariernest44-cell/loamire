@@ -1,0 +1,23 @@
+<%# "Any fabric, beautifully made" — shown on the Home and Atelier pages. Text lives in data/site.js (atelier.anyFabric). %>
+<% const af = site.atelier.anyFabric; const visuals = ['dye', 'plain', 'undyed', 'own']; %>
+<section class="any-fabric" id="fabrics">
+  <div class="wrap">
+    <div class="any-fabric-head">
+      <p class="eyebrow"><%= af.eyebrow %></p>
+      <h2><%= af.heading %></h2>
+      <p class="lede"><%= af.intro %></p>
+    </div>
+    <div class="any-fabric-grid">
+      <% af.options.forEach((o, i) => { %>
+        <article class="fabric-option">
+          <div class="fabric-visual <%= visuals[i] %>" <% if (visuals[i] === 'dye') { %>style="--c1:#5b1820; --c2:#1f9e98; --c3:#d9a92a;"<% } %> aria-hidden="true">
+            <% if (visuals[i] === 'own') { %><span>Your fabric</span><% } %>
+          </div>
+          <h3><%= o.title %></h3>
+          <p><%= o.text %></p>
+          <a class="link-arrow" href="<%= o.link %>"><%= o.linkText %> →</a>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>

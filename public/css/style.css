@@ -232,6 +232,28 @@ p { margin: 0 0 1em; }
   .measure-grid { grid-template-columns: 1fr 1fr; }
 }
 
+/* "Any fabric, beautifully made" (Atelier) */
+.any-fabric { background: var(--cream); padding: 80px 0; scroll-margin-top: 76px; }
+.any-fabric-head { max-width: 680px; margin-bottom: 36px; }
+.home-any-fabric { margin-top: 56px; }
+.any-fabric-head .lede { color: var(--muted); }
+.any-fabric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.fabric-option { background: #fff8ee; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 0 24px; overflow: hidden; display: flex; flex-direction: column; }
+.fabric-option h3 { margin: 18px 22px 6px; font-size: 1.35rem; }
+.fabric-option p { margin: 0 22px 14px; color: var(--muted); font-size: .95rem; flex: 1; }
+.fabric-option .link-arrow { margin: 0 22px; align-self: flex-start; font-size: .9rem; }
+.fabric-visual { height: 120px; position: relative; }
+.fabric-visual.plain { background: linear-gradient(135deg, #5b1820 0 33%, #1f3d55 33% 66%, #d9a92a 66%); }
+.fabric-visual.undyed {
+  background-color: #efe6d6;
+  background-image: repeating-linear-gradient(0deg, rgba(120, 100, 70, .10) 0 1px, transparent 1px 4px),
+                    repeating-linear-gradient(90deg, rgba(120, 100, 70, .10) 0 1px, transparent 1px 4px);
+}
+.fabric-visual.own { background: #fffaf3; border-bottom: 2px dashed var(--gold); display: grid; place-items: center; }
+.fabric-visual.own span { font: italic 1.4rem var(--serif); color: var(--gold); }
+@media (max-width: 960px) { .any-fabric-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .any-fabric-grid { grid-template-columns: 1fr; } }
+
 .styled-link { display: inline-block; margin-top: 14px; font-size: .88rem; }
 #lookbook { scroll-margin-top: 80px; }
 .packaged { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; padding-top: 24px; padding-bottom: 88px; }

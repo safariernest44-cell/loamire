@@ -78,7 +78,21 @@ module.exports = {
     name: 'Loamire Atelier',
     tagline: 'Elegance, cut differently.',
     intro:
-      'From your first sketch to the final fitting, Loamire Atelier creates garments in our own hand-dyed fabrics — shaped to you, and to the moment you will wear them.',
+      'From your first sketch to the final fitting, Loamire Atelier creates garments shaped to you — in our signature hand-dyed fabrics, a classic fabric of your choice, or one you bring to us.',
+
+    // "Sewn in any fabric" section on the Atelier page
+    anyFabric: {
+      eyebrow: 'Your fabric, our craft',
+      heading: 'Any fabric, beautifully made.',
+      intro:
+        'Loamire is more than hand-dyed textiles. Our atelier sews with every kind of fabric — so whatever you choose, it is cut, fitted and finished with the same care.',
+      options: [
+        { title: 'Our hand-dyed fabrics', text: 'Choose one of our signature colourways, or design a colour that is entirely yours.', link: '/textiles', linkText: 'See our fabrics' },
+        { title: 'Classic fabrics', text: 'Prefer something simple? Pick from our everyday plain and printed fabrics, and we will sew it for you.', link: '/atelier/request', linkText: 'Start your piece' },
+        { title: 'Undyed, natural fabric', text: 'Love a clean, natural look? We sew with undyed fabric too, just as it is.', link: '/atelier/request', linkText: 'Start your piece' },
+        { title: 'Bring your own fabric', text: 'Already have a fabric you love? Bring it to us and we will turn it into a piece made just for you.', link: '/atelier/request?fabric=own', linkText: 'Book a sewing appointment' },
+      ],
+    },
     services: [
       { key: 'Custom', title: 'Custom', text: 'A one-of-one piece designed with you, from fabric choice to final silhouette.', comingSoon: false },
       { key: 'Made-to-measure', title: 'Made-to-measure', text: 'Our designs, cut and tailored to your exact measurements for a perfect fit.', comingSoon: false },
@@ -101,7 +115,7 @@ module.exports = {
     },
     process: [
       { title: 'Consultation', text: 'Tell us about the occasion, your style and your ideas.' },
-      { title: 'Choose your fabric', text: 'Pick from our hand-dyed colourways, or dye something new.' },
+      { title: 'Choose your fabric', text: 'Hand-dyed, classic, undyed — or bring your own.' },
       { title: 'Measure & fit', text: 'We take your measurements and refine the fit with you.' },
       { title: 'Your piece', text: 'Finished by hand, ready for its moment.' },
     ],
