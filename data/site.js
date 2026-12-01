@@ -102,7 +102,8 @@ module.exports = {
     request: {
       occasions: ['Wedding / engagement', 'Birthday', 'Graduation', 'Party / event', 'Church / naming ceremony', 'Work', 'Everyday wear', 'Other'],
       garments: ['Maxi dress', 'Midi / mini dress', 'Gown', 'Two-piece / co-ord set', 'Jumpsuit', 'Skirt', 'Top / corset', 'Trousers', 'Jacket / shirt', 'Kaftan / boubou', "Men's wear", 'Other'],
-      budgets: ['Under GH₵ 500', 'GH₵ 500 – 1,000', 'GH₵ 1,000 – 2,000', 'GH₵ 2,000 – 5,000', 'Above GH₵ 5,000', 'Not sure yet'],
+      budgets: ['GH₵ 300 – 500', 'GH₵ 500 – 1,000', 'GH₵ 1,000 – 2,000', 'GH₵ 2,000 and above', 'Not sure yet'],
+      priceNote: 'Prices start from GH₵ 300, depending on the style and fabric.',
       measurements: [
         { key: 'bust', label: 'Bust' },
         { key: 'waist', label: 'Waist' },

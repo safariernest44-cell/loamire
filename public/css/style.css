@@ -217,6 +217,7 @@ p { margin: 0 0 1em; }
 .request-form legend { font-size: .86rem; color: var(--wine); font-weight: 500; }
 .request-form .btn { padding: 16px 36px; }
 .request-form a { color: var(--wine); }
+.request-form .price-note { margin-top: -6px; color: var(--wine); }
 .choice-grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .request-form .technique { font-size: .92rem !important; }
 .photo-previews { display: flex; flex-wrap: wrap; gap: 10px; }

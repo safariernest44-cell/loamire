@@ -11,7 +11,10 @@
 </section>
 
 <section class="wrap section">
-  <div class="section-head"><h2>Our services</h2></div>
+  <div class="section-head">
+    <h2>Our services</h2>
+    <p class="muted"><%= site.atelier.request.priceNote %></p>
+  </div>
   <div class="service-grid">
     <% site.atelier.services.forEach(s => { %>
       <article class="service <%= s.comingSoon ? 'soon' : '' %>">
