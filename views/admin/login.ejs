@@ -6,11 +6,12 @@
   <meta name="robots" content="noindex">
   <title>Admin login · <%= site.brand %></title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="login-page">
   <form method="post" action="/admin/login" class="login-card form">
-    <p class="logo-word"><%= site.brand.toUpperCase() %></p>
+    <img class="login-logo" src="/images/logo.png" alt="<%= site.brand %> Textiles and Atelier" width="399" height="245">
     <p class="eyebrow">Admin</p>
     <% if (noPassword) { %>
       <div class="notice notice-error">No admin password is set. Add <code>ADMIN_PASSWORD=...</code> to the <code>.env</code> file and restart the server.</div>
