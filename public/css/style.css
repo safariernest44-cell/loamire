@@ -111,8 +111,9 @@ p { margin: 0 0 1em; }
 .split-hero { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 77px); max-height: 820px; }
 .hero-half { position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 56px; text-decoration: none; color: var(--paper); }
 .hero-bg { position: absolute; inset: 0; transition: transform 1.2s ease; }
-.hero-half::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(30, 10, 12, .78), rgba(30, 10, 12, .1) 65%); }
+.hero-half::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(30, 10, 12, .88), rgba(30, 10, 12, .5) 60%, rgba(30, 10, 12, .25)); }
 .hero-half:hover .hero-bg { transform: scale(1.05); }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-copy { position: relative; z-index: 2; max-width: 30rem; }
 .hero-half h1 { color: var(--paper); font-size: clamp(2.2rem, 4vw, 3.4rem); }
 .hero-half .eyebrow { color: #e7c88f; }
